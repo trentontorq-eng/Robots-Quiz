@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Robotics Rules Quiz</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for the quiz */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Hide the actual radio button */
+        input[type="radio"] {
+            display: none;
+        }
+        /* Style the label to look like a button */
+        input[type="radio"] + label {
+            transition: all 0.2s ease-in-out;
+        }
+        /* Style for the selected label */
+     i   input[type="radio"]:checked + label {
+            border-color: #3b82f6; /* blue-500 */
+            background-color: #374151; /* gray-700 */
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.1), 0 2px 4px -1px rgba(59, 130, 246, 0.06);
+        }
+        /* Style for disabled labels */
+        input[type="radio"]:disabled + label {
+            cursor: not-allowed;
+            opacity: 0.7;
+            background-color: #4b5563; /* gray-600 */
+        }
+        /* Style for correct answer reveal */
+        input[type="radio"].correct + label {
+            border-color: #22c55e; /* green-500 */
+            background-color: #1f2937; /* gray-800 */
+        }
+        /* Style for incorrect answer reveal */
+        input[type="radio"].incorrect:checked + label {
+            border-color: #ef4444; /* red-500 */
+            background-color: #1f2937; /* gray-800 */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen p-4">
+
+    <div class="bg-gray-800 w-full max-w-2xl p-8 rounded-2xl shadow-2xl">
+        
+        <!-- Quiz Header -->
+        <h1 class="text-3xl font-bold text-center mb-6 text-blue-400">Robotics Rules Quiz</h1>
+        
+        <!-- Quiz Container -->
+        <div id="quiz-container">
+            <!-- Question and options will be injected here by JavaScript -->
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="mt-8">
+            <button id="next-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300">
+                Check Answer
+            </button>
+            <button id="submit-btn" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300 hidden">
+                Submit Answer
+            </button>
+        </div>
+
+        <!-- Results Container -->
+        <div id="results-container" class="hidden text-center">
+            <h2 class="text-3xl font-bold mb-4">Quiz Complete!</h2>
+            <p class="text-xl mb-2">Your Score:</p>
+            <p id="score-text" class="text-5xl font-extrabold text-blue-400"></p>
+            <button id="retry-btn" class="mt-8 bg-gray-600 hover:bg-gray-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300">
+                Retry Quiz
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = [
+            {
+                question: "Q1: Who is allowed at the drivers stations next to the field?",
+                options: [
+                    "Driver, Operator, Human Player, and Drive Coach",
+                    "Only the Driver and Operator",
+                    "Any team member with safety glasses",
+                    "The entire team and their families"
+                ],
+                answer: "Driver, Operator, Human Player, and Drive Coach"
+            },
+            {
+                question: "Q2: What must you have on at all times when you are in the pits or on the field?",
+                options: [
+                    "Safety glasses",
+                    "Team shirt",
+                    "Closed-toe shoes",
+                    "All of the above"
+                ],
+                answer: "Safety glasses"
+            },
+            {
+                question: "Q3: Who goes into the room to speak with the judges?",
+                options: [
+                    "All student team members and 1 adult observer",
+                    "Only the team captain and one adult",
+                    "The head coach and the driver",
+                    "Whoever is selected by the judges"
+                ],
+                answer: "All student team members and 1 adult observer"
+            },
+            {
+                question: "Q4: A red card is earned when the robot stops a team until qualification rounds and Two yellow cards make a red card.",
+                options: ["True", "False"],
+                answer: "True"
+            },
+            {
+                question: "Q5: What happens if you get a red card?",
+                options: [
+                    "Your team is disqualified from the match",
+                    "You lose 10 points from your match score",
+                    "You must replay the match at the end of the day",
+                    "You get a warning for the next match"
+                ],
+                answer: "Your team is disqualified from the match"
+            },
+            {
+                question: "Q6: What happens if your robot intentionally scores in the red goal?",
+                options: [
+                    "Major Penalty and the opponent gets the pattern RP",
+                    "You get 50 points",
+                    "Minor Penalty and the points are ignored",
+                    "The match is immediately stopped"
+                ],
+                answer: "Major Penalty and the opponent gets the pattern RP"
+            },
+            {
+                question: "Q7: What happens if you get a Major Penalty?",
+                options: [
+                    "15 points are added to the opposing alliance's score",
+                    "5 points are added to the opposing alliance's score",
+                    "Your robot is disabled for 30 seconds",
+                    "You are disqualified from the match"
+                ],
+                answer: "15 points are added to the opposing alliance's score"
+            },
+            {
+                question: "Q8: How many points does your opponent get if you get a MINOR penalty?",
+                options: ["1", "5", "10", "15"],
+                answer: "5"
+            },
+            {
+                question: "Q9: Where must your robot be placed before the start of a match?",
+                options: [
+                    "Over the launch line & touching the goal or your alliance's attempter zone",
+                    "Completely within the launch zone",
+                    "Anywhere on your alliance's side of the field",
+                    "Directly in front of your driver station"
+                ],
+                answer: "Over the launch line & touching the goal or your alliance's attempter zone"
+            },
+            {
+                question: "Q10: If your robot is inside the launch zone at the end of Auton, How many points do you get?",
+                options: ["0", "5", "10", "15"],
+                answer: "0"
+            },
+            {
+                question: "Q11: During Auton, the Human player can take Artifacts from the loading zone to place them in their robot.",
+                options: ["True", "False"],
+                answer: "False"
+            },
+            {
+                question: "Q12: The human player can touch the robot to place an Artifact inside it. The human player can hold 1 place as many game pieces as they want.",
+                options: [
+                    "The human player can hold 1 place",
+                    "The human player can hold 2 places",
+                    "Both statements are true",
+                    "None of the above"
+                ],
+                answer: "None of the above"
+            },
+            {
+                question: "Q13: Human player can place an Artifact inside the robot... during Auton... if the robot is allowed to operate, the robot is not sure what to do.",
+                options: ["True", "False"],
+                answer: "False"
+            },
+            {
+                question: "Q14: During Auton, How many points does a classified Artifact get?",
+                options: ["1", "3", "5", "10"],
+                answer: "3"
+            },
+            {
+                question: "Q15: During a match, Human players must stay where?",
+                options: [
+                    "Next to the drivers on your alliance",
+                    "In the designated Human Player zone",
+                    "Seated in the stands",
+                    "Anywhere in the pit area"
+                ],
+                answer: "Next to the drivers on your alliance"
+            },
+            {
+                question: "Q16: At the end of Auton, How many points do you get for being fully within your base?",
+                options: ["0", "5", "10", "20"],
+                answer: "0"
+            },
+            {
+                question: "Q17: At the end of a match any Artifacts still in contact with the robot are not scored.",
+                options: ["True", "False"],
+                answer: "True"
+            },
+            {
+                question: "Q18: How many Artifacts does your alliance need to score to get the Goal RP?",
+                options: ["24", "30", "36", "40"],
+                answer: "36"
+            },
+            {
+                question: "Q19: What happens if you don't stop moving your robot at the end of the match? (when the buzzer sounds)",
+                options: [
+                    "Minor Penalty (Major if it gives an advantage)",
+                    "A warning from the referee",
+                    "Automatic Major Penalty",
+                    "Nothing, there is a 3-second grace period"
+                ],
+                answer: "Minor Penalty (Major if it gives an advantage)"
+            },
+            {
+                question: "Q20: What happens if you drive away (start) on your drivers station before the 'go' call? (or 'go' for fills go off)",
+                options: [
+                    "Minor Penalty (Major if it gives an advantage)",
+                    "A warning from the referee",
+                    "Automatic Major Penalty",
+                    "You must return to the starting position"
+                ],
+                answer: "Minor Penalty (Major if it gives an advantage)"
+            },
+            {
+                question: "Q21: When are Pattern points scored?",
+                options: [
+                    "At the end of Auton and at the end of Teleop",
+                    "Only at the end of Auton",
+                    "Only at the end of Teleop",
+                    "Continuously during the match"
+                ],
+                answer: "At the end of Auton and at the end of Teleop"
+            },
+            {
+                question: "Q22: The Human player (or any member of the drive team) is not allowed to touch the robot after the start of the match.",
+                options: ["True", "False"],
+                answer: "True"
+            },
+            {
+                question: "Q23: What happens if a red alliance robot within the red Secret Tunnel touches a blue alliance robot?",
+                options: [
+                    "The blue alliance receives a Major foul.",
+                    "The red alliance receives a Major foul.",
+                    "Both alliances receive a Minor foul.",
+                    "Nothing happens, this is legal."
+                ],
+                answer: "The blue alliance receives a Major foul."
+            },
+            {
+                question: "Q24: You are allowed to block an opposing robot from scoring.",
+                options: ["True", "False"],
+                answer: "True"
+            },
+            {
+                question: "Q25: What happens if you touch your opponents robot in their base during the last 30 seconds?",
+                options: [
+                    "You get a Major Foul and the opposing alliance gets fully returned to base",
+                    "You get a Minor Foul",
+                    "You are disqualified from the match",
+                    "Nothing, it's part of the endgame"
+                ],
+                answer: "You get a Major Foul and the opposing alliance gets fully returned to base"
+            },
+            {
+                question: "Q26: How many Artifacts is a Human Player allowed to take out of play at one time?",
+                options: ["1", "3", "6", "As many as they can hold"],
+                answer: "6"
+            },
+            {
+                question: "Q27: When playing defense, how long are you able to pin your opponent?",
+                options: ["1 second", "3 seconds", "5 seconds", "10 seconds"],
+                answer: "3 seconds"
+            },
+            {
+                question: "Q28: What happens if you accidentally hit your opponents gate with an Artifact you're in possession of?",
+                options: [
+                    "You get a Major Foul and the opponent is awarded the Pattern RP",
+                    "You get a Minor Foul",
+                    "Nothing, as it was an accident",
+                    "You must return the Artifact to your base"
+                ],
+                answer: "You get a Major Foul and the opponent is awarded the Pattern RP"
+            },
+            {
+                question: "Q29: What could happen if you take too long setting up your robot before a match? (Warning, Major Foul, Robot Disabled)",
+                options: [
+                    "Warning",
+                    "Major Foul",
+                    "Robot Disabled",
+                    "All of the above"
+                ],
+                answer: "All of the above"
+            },
+            {
+                question: "Q30: A human player can start placing Artifacts in a robot as soon as Auton starts.",
+                options: ["True", "False"],
+                answer: "False"
+            },
+            {
+                question: "Q31: When we wear our team shirt, and any other time, we represent the team, therefore we must be on our very best behavior.",
+                options: ["True", "False"],
+                answer: "True"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answerChecked = false; // Tracks if the current question's answer has been checked
+
+        // DOM Elements
+        const quizContainer = document.getElementById('quiz-container');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const resultsContainer = document.getElementById('results-container');
+        const scoreText = document.getElementById('score-text');
+        const retryBtn = document.getElementById('retry-btn');
+
+        /**
+         * Shuffles an array in place using the Fisher-Yates algorithm.
+         * @param {Array} array - The array to be shuffled.
+         */
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        /**
+         * Loads the current question into the DOM.
+         */
+        function loadQuestion() {
+            answerChecked = false;
+            quizContainer.innerHTML = '';
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Create question element
+            const questionElement = document.createElement('h2');
+            questionElement.className = "text-xl font-semibold mb-6";
+            questionElement.textContent = currentQuestion.question;
+            quizContainer.appendChild(questionElement);
+
+            // Create options container
+            const optionsContainer = document.createElement('div');
+            optionsContainer.className = "space-y-3";
+
+            // Create option elements
+            currentQuestion.options.forEach((option, index) => {
+                const optionId = `q${currentQuestionIndex}_option${index}`;
+
+                const radioInput = document.createElement('input');
+                radioInput.type = 'radio';
+                radioInput.id = optionId;
+                radioInput.name = `q${currentQuestionIndex}_options`;
+                radioInput.value = option;
+                
+                const optionLabel = document.createElement('label');
+                optionLabel.htmlFor = optionId;
+                optionLabel.textContent = option;
+                optionLabel.className = "block w-full p-4 bg-gray-700 rounded-lg border-2 border-gray-600 cursor-pointer hover:bg-gray-600";
+
+                optionsContainer.appendChild(radioInput);
+                optionsContainer.appendChild(optionLabel);
+            });
+
+            quizContainer.appendChild(optionsContainer);
+
+            // Add feedback container
+            const feedbackContainer = document.createElement('div');
+            feedbackContainer.id = 'feedback-container';
+            feedbackContainer.className = 'mt-4 text-lg';
+            quizContainer.appendChild(feedbackContainer);
+
+            // Update button visibility and text
+            if (currentQuestionIndex === quizData.length - 1) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+                submitBtn.textContent = 'Submit Answer';
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+                nextBtn.textContent = 'Check Answer';
+            }
+        }
+
+        /**
+         * Checks the selected answer, updates score, and provides visual feedback.
+         */
+        function checkAnswer() {
+            const feedbackContainer = document.getElementById('feedback-container');
+            const selectedOption = document.querySelector(`input[name="q${currentQuestionIndex}_options"]:checked`);
+            
+            if (!selectedOption) {
+                feedbackContainer.innerHTML = '<p class="text-yellow-400">Please select an answer.</p>';
+                return;
+            }
+
+            answerChecked = true;
+            const isCorrect = selectedOption.value === quizData[currentQuestionIndex].answer;
+            const radioButtons = document.querySelectorAll(`input[name="q${currentQuestionIndex}_options"]`);
+
+            radioButtons.forEach(radio => {
+                radio.disabled = true;
+                const label = document.querySelector(`label[for="${radio.id}"]`);
+                
+                if (radio.value === quizData[currentQuestionIndex].answer) {
+                    // Highlight the correct answer
+                    label.classList.add('border-green-500', 'bg-gray-700');
+                }
+                
+                if (radio.checked && !isCorrect) {
+                    // Highlight the user's incorrect choice
+                     label.classList.add('border-red-500', 'bg-gray-700');
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                feedbackContainer.innerHTML = '<p class="text-green-400 font-bold">Correct!</p>';
+            } else {
+                feedbackContainer.innerHTML = `<p class="text-red-400 font-bold">Wrong!</p>`;
+            }
+        }
+
+        /**
+         * Displays the final results.
+         */
+        function showResults() {
+            quizContainer.classList.add('hidden');
+            submitBtn.classList.add('hidden');
+            nextBtn.classList.add('hidden');
+            
+            scoreText.textContent = `${score} / ${quizData.length}`;
+            resultsContainer.classList.remove('hidden');
+        }
+
+        // Event Listener for the Next Button
+        nextBtn.addEventListener('click', () => {
+            if (answerChecked) {
+                // "Next Question" state
+                currentQuestionIndex++;
+                if (currentQuestionIndex < quizData.length) {
+                    loadQuestion();
+                }
+            } else {
+                // "Check Answer" state
+                checkAnswer();
+                if (answerChecked) { // Only change text if an answer was selected
+                    nextBtn.textContent = 'Next Question';
+                }
+            }
+        });
+
+        // Event Listener for the Submit Button
+        submitBtn.addEventListener('click', () => {
+             if (answerChecked) {
+                // "Show Results" state
+                showResults();
+            } else {
+                // "Submit Answer" state
+                checkAnswer();
+                if (answerChecked) {
+                    submitBtn.textContent = 'Show Results';
+                }
+            }
+        });
+
+        // Event Listener for the Retry Button
+        retryBtn.addEventListener('click', () => {
+            shuffleArray(quizData); // Re-shuffle for the retry
+            currentQuestionIndex = 0;
+            score = 0;
+            answerChecked = false;
+            resultsContainer.classList.add('hidden');
+            quizContainer.classList.remove('hidden');
+            loadQuestion();
+        });
+
+        // Initial load
+        shuffleArray(quizData);
+        loadQuestion();
+
+    </script>
+</body>
+</html>
